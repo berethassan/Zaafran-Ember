@@ -1,0 +1,8 @@
+{
+  "name": "Zaafran & Ember — Pakistani Kitchen & Online Ordering",
+  "description": "Contemporary Pakistani restaurant platform in Lahore specializing in dum biryani, traditional pulao, charcoal BBQ, and chicken karahi with online ordering and admin management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

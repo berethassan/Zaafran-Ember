@@ -1,0 +1,261 @@
+{
+  "entities": {
+    "MenuCategory": {
+      "title": "MenuCategory",
+      "description": "Restaurant menu category such as Biryani, Pulao, Charcoal BBQ, or Chicken Specials.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "sortOrder", "isActive"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Menu dish with PKR pricing, portion variations, spice level, and optional add-ons.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "categoryId": { "type": "number" },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "basePricePkr": { "type": "number" },
+        "portionLabel": { "type": "string", "maxLength": 80 },
+        "ingredients": { "type": "array" },
+        "spiceLevel": { "type": "string", "enum": ["Mild", "Medium", "Lahori Spicy", "Not Applicable"] },
+        "imageUrl": { "type": "string", "maxLength": 500000 },
+        "isAvailable": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isBestseller": { "type": "boolean" },
+        "variations": { "type": "array" },
+        "addons": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "categoryId", "categorySlug", "categoryName", "slug", "name", "basePricePkr", "isAvailable"]
+    },
+    "DeliveryArea": {
+      "title": "DeliveryArea",
+      "description": "Configurable Lahore locality with delivery fee, minimum order, and estimated time.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "deliveryFeePkr": { "type": "number" },
+        "minOrderPkr": { "type": "number" },
+        "estimatedMins": { "type": "string", "maxLength": 40 },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "name", "deliveryFeePkr", "minOrderPkr", "isActive"]
+    },
+    "DiscountCode": {
+      "title": "DiscountCode",
+      "description": "Promotional discount rule keyed by uppercase promo code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["percent", "fixed"] },
+        "value": { "type": "number" },
+        "minOrderPkr": { "type": "number" },
+        "description": { "type": "string", "maxLength": 200 },
+        "isActive": { "type": "boolean" },
+        "expiresAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["code", "type", "value", "minOrderPkr", "isActive"]
+    },
+    "SiteSetting": {
+      "title": "SiteSetting",
+      "description": "Centralized restaurant configuration including brand identity, hours, contact, and payment methods.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "brand": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "brand"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated customer profile storing name, phone, and email (PII restricted to owner and admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Customer saved Lahore delivery address.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "areaId": { "type": "number" },
+        "areaName": { "type": "string", "maxLength": 120 },
+        "streetDetails": { "type": "string", "minLength": 3, "maxLength": 250 },
+        "instructions": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["label", "areaId", "streetDetails"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer food order with server-verified pricing, status lifecycle, and tracking token.",
+      "type": "object",
+      "properties": {
+        "orderRef": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "trackingToken": { "type": "string", "minLength": 12, "maxLength": 80 },
+        "trackingLookupHash": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "fulfillmentType": { "type": "string", "enum": ["delivery", "pickup"] },
+        "deliveryAreaName": { "type": "string", "maxLength": 120 },
+        "deliveryAddress": { "type": "string", "maxLength": 300 },
+        "instructions": { "type": "string", "maxLength": 250 },
+        "paymentMethod": { "type": "string", "enum": ["cod", "bank_transfer", "easypaisa", "jazzcash"] },
+        "paymentStatus": { "type": "string", "enum": ["pending_cod", "pending_verification", "paid", "failed", "refunded"] },
+        "orderStatus": { "type": "string", "enum": ["order_received", "confirmed", "preparing", "ready_for_pickup", "out_for_delivery", "delivered", "cancelled"] },
+        "subtotalPkr": { "type": "number" },
+        "deliveryFeePkr": { "type": "number" },
+        "discountPkr": { "type": "number" },
+        "taxPkr": { "type": "number" },
+        "totalPkr": { "type": "number" },
+        "promoCode": { "type": "string", "maxLength": 32 },
+        "estimatedTimeText": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderRef", "trackingToken", "trackingLookupHash", "customerName", "customerPhone", "fulfillmentType", "paymentMethod", "paymentStatus", "orderStatus", "subtotalPkr", "deliveryFeePkr", "discountPkr", "taxPkr", "totalPkr", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item snapshot stored as a subcollection under each order.",
+      "type": "object",
+      "properties": {
+        "menuItemId": { "type": "number" },
+        "itemName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "variationLabel": { "type": "string", "maxLength": 80 },
+        "spicePreference": { "type": "string", "maxLength": 40 },
+        "addons": { "type": "array" },
+        "unitPricePkr": { "type": "number" },
+        "quantity": { "type": "number" },
+        "lineTotalPkr": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["menuItemId", "itemName", "variationLabel", "unitPricePkr", "quantity", "lineTotalPkr"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "PII-free order tracking view keyed by cryptographic hash of orderRef + normalized phone.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "orderRef": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "trackingToken": { "type": "string", "minLength": 12, "maxLength": 80 },
+        "fulfillmentType": { "type": "string", "enum": ["delivery", "pickup"] },
+        "deliveryAreaName": { "type": "string", "maxLength": 120 },
+        "paymentMethod": { "type": "string", "enum": ["cod", "bank_transfer", "easypaisa", "jazzcash"] },
+        "paymentStatus": { "type": "string", "enum": ["pending_cod", "pending_verification", "paid", "failed", "refunded"] },
+        "orderStatus": { "type": "string", "enum": ["order_received", "confirmed", "preparing", "ready_for_pickup", "out_for_delivery", "delivered", "cancelled"] },
+        "subtotalPkr": { "type": "number" },
+        "deliveryFeePkr": { "type": "number" },
+        "discountPkr": { "type": "number" },
+        "taxPkr": { "type": "number" },
+        "totalPkr": { "type": "number" },
+        "estimatedTimeText": { "type": "string", "maxLength": 60 },
+        "itemSummaries": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderRef", "trackingToken", "fulfillmentType", "paymentMethod", "paymentStatus", "orderStatus", "totalPkr", "createdAt", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Customer contact or catering inquiry submitted from the storefront.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["contact", "catering"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "eventDate": { "type": "string", "maxLength": 30 },
+        "guestCount": { "type": "string", "maxLength": 40 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "responded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "name", "phone", "message", "status", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin UID registry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategory" },
+      "description": "Publicly readable menu categories managed by admins."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Publicly readable dishes and prices managed by admins."
+    },
+    "/deliveryAreas/{areaId}": {
+      "schema": { "$ref": "#/entities/DeliveryArea" },
+      "description": "Configurable Lahore delivery areas and fees."
+    },
+    "/discounts/{codeId}": {
+      "schema": { "$ref": "#/entities/DiscountCode" },
+      "description": "Exact-code lookup promo codes (non-listable by non-admins)."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSetting" },
+      "description": "Centralized brand, contact, hours, and payment settings."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile isolated to owner and admin."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Customer saved Lahore addresses."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Order records containing PII, readable only by order owner or admin."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Order line item snapshots scoped to parent order ownership."
+    },
+    "/orderTracking/{lookupKey}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "PII-free tracking snapshots accessible only via exact cryptographic lookup key."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Contact and catering inquiries readable/manageable exclusively by admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role assignment registry."
+    }
+  }
+}
